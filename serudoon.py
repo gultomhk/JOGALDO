@@ -403,7 +403,11 @@ def build_default_dash(stream_id, default):
 # OUTPUT STREAM M3U
 # ============================================================
 def emit_stream(f, title, logo, group, stream, stream_id=None):
-    url = replace_id(str(stream.get("url") or "").strip(), stream_id or "")
+
+    url = replace_id(
+        str(stream.get("url") or "").strip(),
+        stream_id or ""
+    )
 
     if not url:
         return False
@@ -422,50 +426,71 @@ def emit_stream(f, title, logo, group, stream, stream_id=None):
         )
         return False
 
+    # --------------------------------------------------------
+    # EXTINF
+    # --------------------------------------------------------
     f.write(
         f'#EXTINF:-1 tvg-logo="{logo}" '
         f'group-title="{group}",{title} [{stream_type.upper()}]\n'
     )
 
+    # --------------------------------------------------------
+    # USER-AGENT
+    # --------------------------------------------------------
     user_agent = str(
         stream.get("user-agent") or ""
     ).strip()
 
+    # --------------------------------------------------------
+    # REFERER
+    # --------------------------------------------------------
     referer = str(
         stream.get("referer") or ""
     ).strip()
 
+    # User-Agent berlaku untuk HLS dan DASH.
     if user_agent:
         f.write(
             f"#EXTVLCOPT:http-user-agent={user_agent}\n"
         )
 
+    # Referer berlaku untuk HLS dan DASH.
+    if referer:
+        f.write(
+            f"#EXTVLCOPT:http-referrer={referer}\n"
+        )
+
     # --------------------------------------------------------
-    # HLS: hanya User-Agent dan URL.
-    # Tidak menambahkan KODIPROP atau lisensi.
+    # HLS
+    # --------------------------------------------------------
+    # HLS hanya membutuhkan header dan URL.
+    # Tidak menambahkan KODIPROP DRM.
     # --------------------------------------------------------
     if stream_type == "hls":
+
         f.write(url + "\n")
+
         return True
 
     # --------------------------------------------------------
-    # DASH: konfigurasi inputstream dan DRM.
+    # DASH
+    # --------------------------------------------------------
+    # Konfigurasi inputstream dan DRM.
     # --------------------------------------------------------
     f.write(
         "#KODIPROP:inputstreamaddon=inputstream.adaptive\n"
     )
+
     f.write(
         "#KODIPROP:inputstream.adaptive.manifest_type=mpd\n"
     )
 
+    # --------------------------------------------------------
+    # LICENSE TYPE
+    # --------------------------------------------------------
     license_type = str(
         stream.get("license_type") or ""
     ).strip()
-
-    license_key = replace_id(
-        str(stream.get("license") or "").strip(),
-        stream_id or ""
-    )
 
     if license_type:
         f.write(
@@ -473,18 +498,25 @@ def emit_stream(f, title, logo, group, stream, stream_id=None):
             f"{license_type}\n"
         )
 
+    # --------------------------------------------------------
+    # LICENSE KEY
+    # --------------------------------------------------------
+    license_key = replace_id(
+        str(stream.get("license") or "").strip(),
+        stream_id or ""
+    )
+
     if license_key:
         f.write(
             "#KODIPROP:inputstream.adaptive.license_key="
             f"{license_key}\n"
         )
 
-    if referer:
-        f.write(
-            f"#EXTVLCOPT:http-referrer={referer}\n"
-        )
-
+    # --------------------------------------------------------
+    # URL DASH
+    # --------------------------------------------------------
     f.write(url + "\n")
+
     return True
 
 
