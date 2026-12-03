@@ -1,9 +1,9 @@
 name: Gabungan JEMBUT ke Repo B
 
 on:
-  workflow_dispatch:
+  workflow_dispatch:  # Bisa dijalankan manual
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '17 * * * *'  # Berjalan setiap jam di menit ke-17
 
 jobs:
   update-and-deploy:
