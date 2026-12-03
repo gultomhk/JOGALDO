@@ -3,7 +3,7 @@ name: Fetch Hodalmi Kawan
 on:
   workflow_dispatch:  # Bisa dijalankan manual
   schedule:
-    - cron: '0 * * * *'  # Setiap 1 jam
+    - cron: '17 * * * *'  # Berjalan setiap jam di menit ke-17
 
 jobs:
   run-script:
